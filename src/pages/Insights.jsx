@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { collection, getDocs } from "firebase/firestore";
+import { useNavigate } from "react-router-dom";
 
 import { db } from "../firebase.js";
 import {
@@ -14,6 +15,7 @@ export default function Insights({ user }) {
   const [rangeDays, setRangeDays] = useState(DEFAULT_RANGE);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const navigate = useNavigate();
 
   useEffect(() => {
     async function loadCheckIns() {
@@ -56,15 +58,45 @@ export default function Insights({ user }) {
     );
   }
 
+  if (error) {
+  return (
+    <main className="dashboard">
+      <h1>Insights</h1>
+      <p className="error-message" role="alert">
+        {error}
+      </p>
+    </main>
+  );
+}
+
+if (checkIns.length === 0) {
   return (
     <main className="dashboard">
       <h1>Insights</h1>
 
-      {error && (
-        <p className="error-message" role="alert">
-          {error}
+      <section className="dashboard-card">
+        <h2>No insights yet.</h2>
+
+        <p>
+          Complete your first check-in to start seeing
+          patterns in your mood and daily influences.
         </p>
-      )}
+
+        <button
+          type="button"
+          className="btn btn-primary"
+          onClick={() => navigate("/checkin")}
+        >
+          Start a check-in
+        </button>
+      </section>
+    </main>
+  );
+}
+
+  return (
+    <main className="dashboard">
+      <h1>Insights</h1>
 
       <div className="activity-options" role="group" aria-label="Time range">
         {RANGES.map((range) => (
@@ -83,10 +115,13 @@ export default function Insights({ user }) {
       </div>
 
       {insights.total === 0 ? (
-        <p>
-          No check-ins in this time range. Try a longer range, or complete a
-          check-in.
-        </p>
+        <section className="dashboard-card" role="status">
+          <h2>No data for this time range.</h2>
+          <p>
+            No check-ins were recorded during {selectedLabel}.
+            Try selecting a different time range.
+          </p>
+        </section>
       ) : (
         <div className="dashboard-grid">
           <section className="dashboard-card">
