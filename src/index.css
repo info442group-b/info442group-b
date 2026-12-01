@@ -648,6 +648,139 @@ img {
 }
 
 /* Check-in */
+.checkin-card {
+  max-width: 560px;
+  text-align: left;
+}
+
+.checkin-card h1 {
+  margin-bottom: 24px;
+}
+
+.checkin-form {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Each question is its own vertically stacked block, separated by a divider */
+.checkin-field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 24px 0;
+  border: none;
+  border-top: 1px solid #e2e8f0;
+  min-width: 0;
+}
+
+.checkin-field:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+.checkin-field > label,
+.checkin-field > legend {
+  padding: 0;
+  font-weight: 600;
+  font-size: 1.0625rem;
+  color: #1e293b;
+}
+
+/* Floating the legend lets it sit inside the fieldset's padding like a normal label */
+.checkin-field > legend {
+  float: left;
+  width: 100%;
+}
+
+.checkin-field select,
+.checkin-field textarea,
+.checkin-other input {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  font-size: 1rem;
+  color: #1e293b;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+}
+
+.checkin-field textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.checkin-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  clear: both;
+}
+
+.checkin-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.checkin-option:hover {
+  background-color: #f8fafc;
+}
+
+.checkin-option:has(input:checked) {
+  background-color: #eff6ff;
+  border-color: #2563eb;
+}
+
+.checkin-option input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: #2563eb;
+  flex-shrink: 0;
+}
+
+.checkin-other {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.checkin-other label {
+  font-weight: 500;
+  color: #404040;
+}
+
+.checkin-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 24px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.checkin-actions .btn {
+  width: 100%;
+}
+
+.checkin-card .form-error {
+  margin-bottom: 0;
+}
+
+@media (max-width: 480px) {
+  .checkin-options {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
 .feeling-value,
 .check-in-note {
   width: 100%;

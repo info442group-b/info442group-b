@@ -95,7 +95,7 @@ export default function CheckIn({ user }) {
       <section className="form-card checkin-card">
       <h1>Daily Check-in</h1>
 
-      <form onSubmit={handleSubmit}>
+      <form className="checkin-form" onSubmit={handleSubmit}>
         <div className="checkin-field">
           <label htmlFor="mood">How are you feeling today?</label>
 
@@ -117,34 +117,36 @@ export default function CheckIn({ user }) {
           </select>
         </div>
 
-        <fieldset disabled={isSaving}>
+        <fieldset className="checkin-field" disabled={isSaving}>
           <legend>What factors influenced your mood today? (required)</legend>
 
-          {FACTORS.map((factor) => (
-            <label key={factor}>
+          <div className="checkin-options">
+            {FACTORS.map((factor) => (
+              <label key={factor} className="checkin-option">
+                <input
+                  type="checkbox"
+                  checked={factors.includes(factor)}
+                  onChange={(event) => toggleFactor(factor, event.target.checked)}
+                />
+                {factor}
+              </label>
+            ))}
+
+            <label className="checkin-option">
               <input
                 type="checkbox"
-                checked={factors.includes(factor)}
-                onChange={(event) => toggleFactor(factor, event.target.checked)}
+                checked={otherChecked}
+                onChange={(event) => {
+                  setOtherChecked(event.target.checked);
+                  setError("");
+                }}
               />
-              {factor}
+              Other
             </label>
-          ))}
-
-          <label>
-            <input
-              type="checkbox"
-              checked={otherChecked}
-              onChange={(event) => {
-                setOtherChecked(event.target.checked);
-                setError("");
-              }}
-            />
-            Other
-          </label>
+          </div>
 
           {otherChecked && (
-            <div>
+            <div className="checkin-other">
               <label htmlFor="other-factor">Write your own</label>
               <input
                 id="other-factor"
@@ -173,18 +175,20 @@ export default function CheckIn({ user }) {
           />
         </div>
 
-        <button type="submit" className="btn btn-primary" disabled={isSaving}>
-          {isSaving ? "Saving..." : "Save Check-in"}
-        </button>
+        <div className="checkin-actions">
+          <button type="submit" className="btn btn-primary" disabled={isSaving}>
+            {isSaving ? "Saving..." : "Save Check-in"}
+          </button>
 
-        <button
-          type="button"
-          className="btn btn-secondary"
-          disabled={isSaving}
-          onClick={() => navigate("/home")}
-        >
-          Cancel
-        </button>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            disabled={isSaving}
+            onClick={() => navigate("/home")}
+          >
+            Cancel
+          </button>
+        </div>
 
         {error && <p className="form-error" role="alert">{error}</p>}
       </form>
