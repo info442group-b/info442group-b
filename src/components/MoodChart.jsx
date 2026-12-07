@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 
 import { MOOD_LEVELS, moodLabelForScore } from "./InsightsUtils.js";
 
@@ -6,6 +7,8 @@ const HEIGHT = 240;
 const MARGIN = { top: 16, right: 20, bottom: 36, left: 88 };
 const DAY_MS = 24 * 60 * 60 * 1000;
 const LINE_COLOR = "#2563eb";
+// Fewer days than this isn't enough to call something a pattern.
+const MIN_DAYS_FOR_PATTERN = 3;
 
 function formatDate(date, options = { weekday: "short", month: "short", day: "numeric" }) {
   return date.toLocaleDateString([], options);
@@ -35,6 +38,19 @@ function buildSummary(points) {
   return summary;
 }
 
+// Compares the first and second half of the range to describe the direction.
+function describeTrend(points) {
+  if (points.length < MIN_DAYS_FOR_PATTERN) return "";
+
+  const middle = Math.floor(points.length / 2);
+  const average = (list) => list.reduce((sum, point) => sum + point.score, 0) / list.length;
+  const change = average(points.slice(-middle)) - average(points.slice(0, middle));
+
+  if (change >= 0.5) return "Overall, your mood has been improving.";
+  if (change <= -0.5) return "Overall, your mood has been getting lower.";
+  return "Overall, your mood has been fairly steady.";
+}
+
 function useWidth(ref, enabled) {
   const [width, setWidth] = useState(600);
 
@@ -57,6 +73,7 @@ export default function MoodChart({ points, rangeStart, rangeEnd }) {
   const id = useId();
   const summaryId = `${id}-summary`;
   const helpId = `${id}-help`;
+  const textVersionId = `${id}-text`;
 
   if (points.length === 0) {
     return (
@@ -67,6 +84,7 @@ export default function MoodChart({ points, rangeStart, rangeEnd }) {
   }
 
   const summary = buildSummary(points);
+  const trend = describeTrend(points);
   const narrow = width < 420;
   const margin = { ...MARGIN, left: narrow ? 76 : MARGIN.left };
   const plotWidth = width - margin.left - margin.right;
@@ -136,7 +154,22 @@ export default function MoodChart({ points, rangeStart, rangeEnd }) {
     <div className="mood-chart">
       <p id={summaryId} className="mood-chart-summary">
         {summary}
+        {trend ? ` ${trend}` : ""}
       </p>
+
+      {points.length < MIN_DAYS_FOR_PATTERN && (
+        <div className="mood-chart-notice" role="note">
+          <p>
+            You have checked in on {points.length}{" "}
+            {points.length === 1 ? "day" : "days"} in this time range. Check in on
+            at least {MIN_DAYS_FOR_PATTERN} different days to start seeing
+            patterns in your mood.
+          </p>
+          <Link to="/checkin" className="btn btn-secondary">
+            Do a check-in
+          </Link>
+        </div>
+      )}
 
       <div
         ref={containerRef}
@@ -149,7 +182,8 @@ export default function MoodChart({ points, rangeStart, rangeEnd }) {
         onBlur={() => setActiveIndex(null)}
       >
         <span id={helpId} className="visually-hidden">
-          Use the left and right arrow keys to move between days.
+          Use the left and right arrow keys to move between days. A text
+          version of this chart follows.
         </span>
 
         <svg width={width} height={HEIGHT} aria-hidden="true" focusable="false">
@@ -251,6 +285,23 @@ export default function MoodChart({ points, rangeStart, rangeEnd }) {
           {active ? `${formatDate(active.date)}: ${describeDay(active)}` : ""}
         </p>
       </div>
+
+      {/* Text version of the chart, always available to screen readers */}
+      <section className="visually-hidden" aria-labelledby={textVersionId}>
+        <h3 id={textVersionId}>Mood over time, text version</h3>
+        <ol>
+          {points.map((point) => (
+            <li key={point.dateKey}>
+              {formatDate(point.date, {
+                weekday: "long",
+                month: "long",
+                day: "numeric",
+              })}
+              : {describeDay(point)}
+            </li>
+          ))}
+        </ol>
+      </section>
 
       <details className="mood-chart-table">
         <summary>View as table</summary>
