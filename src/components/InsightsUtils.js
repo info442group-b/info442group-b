@@ -99,6 +99,37 @@ export function influenceCounts(checkIns) {
   );
 }
 
+// Mood levels from lowest to highest; the index + 1 is the chart score.
+export const MOOD_LEVELS = ["Struggling", "Low", "Okay", "Good", "Great"];
+
+export function moodScore(feeling) {
+  const index = MOOD_LEVELS.findIndex(
+    (level) => level.toLowerCase() === String(feeling || "").toLowerCase()
+  );
+  return index === -1 ? null : index + 1;
+}
+
+// Closest mood label for an (averaged) score, e.g. 3.6 -> "Good".
+export function moodLabelForScore(score) {
+  const index = Math.min(
+    MOOD_LEVELS.length - 1,
+    Math.max(0, Math.round(score) - 1)
+  );
+  return MOOD_LEVELS[index];
+}
+
+// One point per day with a check-in: the average mood score for that day.
+export function moodTrend(daily) {
+  return daily
+    .map((day) => {
+      const scores = day.feelings.map(moodScore).filter((score) => score !== null);
+      if (scores.length === 0) return null;
+      const average = scores.reduce((sum, score) => sum + score, 0) / scores.length;
+      return { ...day, score: average };
+    })
+    .filter(Boolean);
+}
+
 export function buildInsights(checkIns, days, now = new Date()) {
   const inRange = sortOldestFirst(filterByRange(checkIns, days, now));
   const daily = dailyFeelings(inRange);
@@ -107,6 +138,9 @@ export function buildInsights(checkIns, days, now = new Date()) {
     total: inRange.length,
     daysWithCheckIns: daily.length,
     daily,
+    trend: moodTrend(daily),
+    rangeStart: getRangeStart(days, now),
+    rangeEnd: startOfDay(now),
     influences: influenceCounts(inRange),
   };
 }

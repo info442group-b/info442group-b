@@ -9,6 +9,7 @@ import {
   buildInsights,
   normalizeCheckIn,
 } from "../components/InsightsUtils.js";
+import MoodChart from "../components/MoodChart.jsx";
 
 export default function Insights({ user }) {
   const [checkIns, setCheckIns] = useState([]);
@@ -124,6 +125,16 @@ if (checkIns.length === 0) {
         </section>
       ) : (
         <div className="dashboard-grid">
+          <section className="dashboard-card mood-chart-card">
+            <p className="card-label">{selectedLabel}</p>
+            <h2>Mood over time</h2>
+            <MoodChart
+              points={insights.trend}
+              rangeStart={insights.rangeStart}
+              rangeEnd={insights.rangeEnd}
+            />
+          </section>
+
           <section className="dashboard-card">
             <p className="card-label">{selectedLabel}</p>
             <h2>Check-in totals</h2>
