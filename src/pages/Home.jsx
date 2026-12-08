@@ -211,7 +211,11 @@ export default function Home({ user }) {
               <button
                 type="button"
                 className="secondary-button"
-                onClick={() => navigate("/check-in")}
+                onClick={() =>
+                  navigate(
+                    `/check-in?checkInId=${todaysCheckIn.id}`
+                  )
+                }
               >
                 Update check-in
               </button>
