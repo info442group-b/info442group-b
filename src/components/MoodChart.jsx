@@ -165,7 +165,10 @@ export default function MoodChart({ points, rangeStart, rangeEnd }) {
             at least {MIN_DAYS_FOR_PATTERN} different days to start seeing
             patterns in your mood.
           </p>
-          <Link to="/checkin" className="btn btn-secondary">
+          <Link
+            to="/check-in"
+            className="btn btn-secondary"
+          >
             Do a check-in
           </Link>
         </div>

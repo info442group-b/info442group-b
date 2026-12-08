@@ -84,9 +84,15 @@ const formatTime = (totalSeconds) => {
   return `${mm}:${ss}`;
 };
 
-export default function Result() {
+
+export default function ActivityCard({ initialActivityId, onBack }) {
   const navigate = useNavigate();
-  const[activity, setActivity] = useState(() => pickRandom());
+
+  const [activity, setActivity] = useState(
+    () =>
+      ACTIVITIES.find((item) => item.id === initialActivityId) ||
+      pickRandom()
+  );
   const [secondsLeft, setSecondsLeft] = useState(activity.minutes * 60);
   const [running, setRunning] = useState(false);
   const [done, setDone] = useState(false);
@@ -169,9 +175,23 @@ clearInterval(intervalRef.current);
         </div>
       </section>
 
-      <button className="activity-support" onClick={() => navigate("/support")}>
+      {onBack && (
+        <button
+          type="button"
+          className="btn btn-secondary"
+          onClick={onBack}
+        >
+          Back to Home
+        </button>
+      )}
+
+      <button
+        type="button"
+        className="activity-support"
+        onClick={() => navigate("/support")}
+      >
         Open support resources
       </button>
     </main>
   );
-}        
+}

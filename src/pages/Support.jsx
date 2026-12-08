@@ -1,58 +1,182 @@
-import React, { useState } from "react";
+import { useState } from "react";
 
-const resources = [{name: "988 Lifeline",
+const resources = [
+  {
+    name: "988 Lifeline",
     type: "24/7",
     info: "Call or text anytime, free and private.",
     link: "tel:988",
-    cta: "Call or text 988"},
-  {name: "Crisis Text Line",
+    cta: "Call or text 988",
+    keywords: [
+      "crisis",
+      "suicide",
+      "suicidal",
+      "anxiety",
+      "anxious",
+      "depressed",
+      "depression",
+      "sad",
+      "help",
+      "emergency",
+    ],
+  },
+  {
+    name: "Crisis Text Line",
     type: "24/7",
     info: "Don't feel like talking? Text with someone who is ready to listen.",
     link: "sms:741741?body=HOME",
-    cta: "Text HOME to 741741"},
-  {name: "UW Husky HelpLine",
+    cta: "Text HOME to 741741",
+    keywords: [
+      "crisis",
+      "text",
+      "suicide",
+      "suicidal",
+      "anxiety",
+      "anxious",
+      "depressed",
+      "depression",
+      "sad",
+      "help",
+      "emergency",
+    ],
+  },
+  {
+    name: "UW Husky HelpLine",
     type: "campus",
-    info: "School stress or just a rough week? Here is a free and private support for UW students.",
+    info: "School stress or just a rough week? Here is free and private support for UW students.",
     link: "tel:2065431240",
-    cta: "Call 206-543-1240"}];
+    cta: "Call 206-543-1240",
+    keywords: [
+      "campus",
+      "student",
+      "school",
+      "stress",
+      "anxiety",
+      "anxious",
+      "depressed",
+      "depression",
+      "sad",
+      "help",
+      "counseling",
+    ],
+  },
+];
 
-export default function Support() {const [searchText, setSearchText] = useState("");
-  const [currentFilter, setCurrentFilter] = useState("all");
+export default function Support() {
+  const [searchText, setSearchText] = useState("");
+  const [currentFilter, setCurrentFilter] =
+    useState("all");
 
-  const filtered = [];
-  for (const item of resources) {const matchesType = currentFilter === "all" || item.type === currentFilter;
+  const query = searchText.trim().toLowerCase();
+
+  const filtered = resources.filter((item) => {
+    const matchesType =
+      currentFilter === "all" ||
+      item.type === currentFilter;
+
     const matchesSearch =
-      item.name.toLowerCase().includes(searchText.toLowerCase()) ||
-      item.info.toLowerCase().includes(searchText.toLowerCase());
+      !query ||
+      item.name.toLowerCase().includes(query) ||
+      item.info.toLowerCase().includes(query) ||
+      item.keywords.some((keyword) =>
+        keyword.toLowerCase().includes(query)
+      );
 
-    if (matchesType && matchesSearch) {filtered.push(item);}}
+    return matchesType && matchesSearch;
+  });
 
-  return (<div className="support-container">
-      <h1>Someone is with you, ask for support!</h1>
-      <p>You don't have to carry everything alone. Free and private support is right here.</p>
+  function selectEverything() {
+    setCurrentFilter("all");
+    setSearchText("");
+  }
+
+  return (
+    <div className="support-container">
+      <h1>
+        Someone is with you, ask for support!
+      </h1>
+
+      <p>
+        You don&apos;t have to carry everything
+        alone. Free and private support is right
+        here.
+      </p>
+
+      <label
+        htmlFor="searchBox"
+        className="visually-hidden"
+      >
+        Search support resources
+      </label>
 
       <input
         id="searchBox"
-        type="text"
+        type="search"
         value={searchText}
-        onChange={(e) => setSearchText(e.target.value)}
-        placeholder="What do you need right now? (e.g., text, 988, UW)..."/>
+        onChange={(event) =>
+          setSearchText(event.target.value)
+        }
+        placeholder="What do you need right now? (e.g., anxiety, crisis, UW)..."
+      />
 
-      <div style={{ marginTop: "0.5rem" }}>
-        <button onClick={() => setCurrentFilter("all")}>Everything</button>
-        <button onClick={() => setCurrentFilter("24/7")}>Text Now</button>
-        <button onClick={() => setCurrentFilter("campus")}>On Campus</button>
+      <div
+        className="support-filters"
+        aria-label="Support resource filters"
+      >
+        <button
+          type="button"
+          className="support-filter"
+          aria-pressed={currentFilter === "all"}
+          onClick={selectEverything}
+        >
+          Everything
+        </button>
+
+        <button
+          type="button"
+          className="support-filter"
+          aria-pressed={currentFilter === "24/7"}
+          onClick={() =>
+            setCurrentFilter("24/7")
+          }
+        >
+          Text Now
+        </button>
+
+        <button
+          type="button"
+          className="support-filter"
+          aria-pressed={currentFilter === "campus"}
+          onClick={() =>
+            setCurrentFilter("campus")
+          }
+        >
+          On Campus
+        </button>
       </div>
 
-      <div id="results">
+      <div id="results" aria-live="polite">
         {filtered.map((item) => (
-          <div className="card" key={item.name}>
-            <h3>{item.name}</h3>
+          <section
+            className="card"
+            key={item.name}
+          >
+            <h2>{item.name}</h2>
             <p>{item.info}</p>
-            <a href={item.link}>{item.cta} →</a>
-          </div>))}
+
+            <a href={item.link}>
+              {item.cta} →
+            </a>
+          </section>
+        ))}
 
         {filtered.length === 0 && (
-          <p>Nothing came up for that, try another word or tap Everything.</p>)}
+          <p>
+            Nothing came up for that. Try
+            another word or select Everything.
+          </p>
+        )}
       </div>
-    </div>);}
+    </div>
+  );
+}

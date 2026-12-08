@@ -86,7 +86,7 @@ if (checkIns.length === 0) {
         <button
           type="button"
           className="btn btn-primary"
-          onClick={() => navigate("/checkin")}
+          onClick={() => navigate("/check-in")}
         >
           Start a check-in
         </button>

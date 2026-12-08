@@ -1,9 +1,16 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import {
+  useNavigate,
+  useSearchParams,
+} from "react-router-dom";
 import {
   addDoc,
   collection,
+  doc,
+  getDoc,
+  getDocs,
   serverTimestamp,
+  updateDoc,
 } from "firebase/firestore";
 
 import { db } from "../firebase.js";
@@ -24,6 +31,40 @@ function formatFactor(text) {
   return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
 }
 
+function convertToDate(value) {
+  if (!value) {
+    return null;
+  }
+
+  if (typeof value.toDate === "function") {
+    return value.toDate();
+  }
+
+  if (value.seconds) {
+    return new Date(value.seconds * 1000);
+  }
+
+  const convertedDate = new Date(value);
+
+  return Number.isNaN(convertedDate.getTime())
+    ? null
+    : convertedDate;
+}
+
+function isToday(date) {
+  if (!date) {
+    return false;
+  }
+
+  const today = new Date();
+
+  return (
+    date.getFullYear() === today.getFullYear() &&
+    date.getMonth() === today.getMonth() &&
+    date.getDate() === today.getDate()
+  );
+}
+
 export default function CheckIn({ user }) {
   const [mood, setMood] = useState("");
   const [factors, setFactors] = useState([]);
@@ -31,8 +72,135 @@ export default function CheckIn({ user }) {
   const [otherText, setOtherText] = useState("");
   const [notes, setNotes] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [editingId, setEditingId] = useState(null);
   const [error, setError] = useState("");
+
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadExistingCheckIn() {
+      if (!user?.uid) {
+        setIsLoading(false);
+        return;
+      }
+
+      try {
+        const requestedId =
+          searchParams.get("checkInId");
+
+        let selectedCheckIn = null;
+
+        if (requestedId) {
+          const checkInSnapshot = await getDoc(
+            doc(
+              db,
+              "users",
+              user.uid,
+              "checkIns",
+              requestedId
+            )
+          );
+
+          if (checkInSnapshot.exists()) {
+            selectedCheckIn = {
+              id: checkInSnapshot.id,
+              ...checkInSnapshot.data(),
+            };
+          }
+        } else {
+          const checkInsSnapshot = await getDocs(
+            collection(
+              db,
+              "users",
+              user.uid,
+              "checkIns"
+            )
+          );
+
+          selectedCheckIn = checkInsSnapshot.docs
+            .map((checkInDocument) => {
+              const data = checkInDocument.data();
+
+              return {
+                id: checkInDocument.id,
+                ...data,
+                date: convertToDate(
+                  data.createdAt || data.timestamp
+                ),
+              };
+            })
+            .filter((checkIn) =>
+              isToday(checkIn.date)
+            )
+            .sort((first, second) => {
+              const firstTime =
+                first.date?.getTime() || 0;
+              const secondTime =
+                second.date?.getTime() || 0;
+
+              return secondTime - firstTime;
+            })[0];
+        }
+
+        if (!cancelled && selectedCheckIn) {
+          const existingInfluences =
+            selectedCheckIn.influences ||
+            selectedCheckIn.factors ||
+            [];
+
+          const knownFactors =
+            existingInfluences.filter((factor) =>
+              FACTORS.includes(factor)
+            );
+
+          const customFactor =
+            existingInfluences.find(
+              (factor) => !FACTORS.includes(factor)
+            );
+
+          setEditingId(selectedCheckIn.id);
+
+          setMood(
+            selectedCheckIn.mood ||
+            selectedCheckIn.feeling ||
+            ""
+          );
+
+          setFactors(knownFactors);
+          setOtherChecked(Boolean(customFactor));
+          setOtherText(customFactor || "");
+
+          setNotes(
+            selectedCheckIn.notes ||
+            selectedCheckIn.note ||
+            ""
+          );
+        }
+      } catch (loadError) {
+        console.error(loadError);
+
+        if (!cancelled) {
+          setError(
+            "We could not load your existing check-in."
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    loadExistingCheckIn();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [searchParams, user?.uid]);
 
   function toggleFactor(factor, checked) {
     setFactors((current) =>
@@ -74,12 +242,38 @@ export default function CheckIn({ user }) {
     setIsSaving(true);
 
     try {
-      await addDoc(collection(db, "users", user.uid, "checkIns"), {
-        mood,
-        influences,
-        notes: notes.trim(),
-        createdAt: serverTimestamp(),
-      });
+      if (editingId) {
+        await updateDoc(
+          doc(
+            db,
+            "users",
+            user.uid,
+            "checkIns",
+            editingId
+          ),
+          {
+            mood,
+            influences,
+            notes: notes.trim(),
+            updatedAt: serverTimestamp(),
+          }
+        );
+      } else {
+        await addDoc(
+          collection(
+            db,
+            "users",
+            user.uid,
+            "checkIns"
+          ),
+          {
+            mood,
+            influences,
+            notes: notes.trim(),
+            createdAt: serverTimestamp(),
+          }
+        );
+      }
 
       navigate("/home");
     } catch (err) {
@@ -90,10 +284,24 @@ export default function CheckIn({ user }) {
     }
   }
 
+  if (isLoading) {
+    return (
+      <main className="form-page">
+        <p role="status">
+          Loading your check-in...
+        </p>
+      </main>
+    );
+  }
+
   return (
     <main className="form-page">
       <section className="form-card checkin-card">
-      <h1>Daily Check-in</h1>
+      <h1>
+        {editingId
+          ? "Update Check-in"
+          : "Daily Check-in"}
+      </h1>
 
       <form className="checkin-form" onSubmit={handleSubmit}>
         <div className="checkin-field">
@@ -177,7 +385,11 @@ export default function CheckIn({ user }) {
 
         <div className="checkin-actions">
           <button type="submit" className="btn btn-primary" disabled={isSaving}>
-            {isSaving ? "Saving..." : "Save Check-in"}
+            {isSaving
+              ? "Saving..."
+              : editingId
+                ? "Update Check-in"
+                : "Save Check-in"}
           </button>
 
           <button

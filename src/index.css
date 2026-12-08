@@ -1007,3 +1007,106 @@ img {
   }
 }
 
+/* User accessibility settings */
+
+html[data-text-size="small"] {
+  font-size: 14px;
+}
+
+html[data-text-size="medium"] {
+  font-size: 16px;
+}
+
+html[data-text-size="large"] {
+  font-size: 20px;
+}
+
+html[data-reduced-motion="true"] *,
+html[data-reduced-motion="true"] *::before,
+html[data-reduced-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-high-contrast="true"] body,
+html[data-high-contrast="true"] .dashboard-card,
+html[data-high-contrast="true"] .form-card,
+html[data-high-contrast="true"] .main-navigation,
+html[data-high-contrast="true"]
+  .selected-activity-details,
+html[data-high-contrast="true"]
+  .accessibility-settings,
+html[data-high-contrast="true"]
+  .notification-status {
+  color: #ffffff !important;
+  background: #000000 !important;
+  border-color: #ffffff !important;
+}
+
+html[data-high-contrast="true"] p,
+html[data-high-contrast="true"] h1,
+html[data-high-contrast="true"] h2,
+html[data-high-contrast="true"] h3 {
+  color: inherit !important;
+}
+
+html[data-high-contrast="true"] a {
+  color: #ffff00 !important;
+}
+
+/* Support filters */
+
+.support-container #searchBox {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  font: inherit;
+  border: 1px solid #9ca3af;
+  border-radius: 8px;
+}
+
+.support-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.support-filter {
+  min-height: 44px;
+  padding: 10px 16px;
+  color: #1e293b;
+  background-color: #f8fafc;
+  border: 1px solid #9ca3af;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.support-filter:hover {
+  background-color: #eff6ff;
+}
+
+.support-filter[aria-pressed="true"] {
+  color: #ffffff;
+  background-color: #2563eb;
+  border-color: #1d4ed8;
+  box-shadow: inset 0 0 0 1px #ffffff;
+}
+
+/* Mobile Check-in layout */
+
+@media (max-width: 600px) {
+  .checkin-options {
+    grid-template-columns: 1fr;
+  }
+
+  .checkin-field {
+    padding: 20px 0;
+  }
+
+  .checkin-option {
+    width: 100%;
+  }
+}
