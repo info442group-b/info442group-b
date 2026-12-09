@@ -1624,3 +1624,132 @@ textarea {
   background-color: rgba(255, 255, 255, 0.2);
   color: #ffffff;
 }
+
+/* ==========================================================================
+   User accessibility settings (applied from Settings via data-* on <html>)
+   ========================================================================== */
+
+/* Text size: everything is sized in rem, so scaling the root scales the app */
+html[data-text-size="small"] {
+  font-size: 14px;
+}
+
+html[data-text-size="medium"] {
+  font-size: 16px;
+}
+
+html[data-text-size="large"] {
+  font-size: 20px;
+}
+
+html[data-reduced-motion="true"] *,
+html[data-reduced-motion="true"] *::before,
+html[data-reduced-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* High contrast: swap the design tokens so every component follows */
+html[data-high-contrast="true"] {
+  --color-bg: #000000;
+  --color-surface: #000000;
+  --color-surface-muted: #000000;
+  --color-border: #ffffff;
+  --color-border-strong: #ffffff;
+  --color-text: #ffffff;
+  --color-text-muted: #ffffff;
+  --color-text-subtle: #ffffff;
+  --color-primary: #ffff00;
+  --color-primary-hover: #ffff66;
+  --color-primary-soft: #000000;
+  --color-primary-soft-hover: #333300;
+  --color-primary-border: #ffff00;
+  --color-primary-ink: #ffff00;
+  --color-accent: #ffffff;
+  --color-accent-soft: #000000;
+  --color-danger: #ff8080;
+  --color-danger-soft: #000000;
+  --color-danger-border: #ff8080;
+  --color-success: #80ff80;
+  --color-success-soft: #000000;
+  --color-success-border: #80ff80;
+  --shadow-sm: none;
+  --shadow: none;
+  --shadow-lg: none;
+}
+
+html[data-high-contrast="true"] .app-header {
+  background-color: #000000;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+html[data-high-contrast="true"] .dashboard-heading,
+html[data-high-contrast="true"] .login-page {
+  background: #000000;
+}
+
+html[data-high-contrast="true"] .dashboard-heading::before,
+html[data-high-contrast="true"] .dashboard-heading::after {
+  display: none;
+}
+
+/* Text on yellow fills must be black */
+html[data-high-contrast="true"] .btn-primary,
+html[data-high-contrast="true"] .primary-button,
+html[data-high-contrast="true"] .chip[aria-pressed="true"] {
+  color: #000000;
+}
+
+/* Elements that used fixed warm/dark colors */
+html[data-high-contrast="true"] .account-avatar,
+html[data-high-contrast="true"] .activity-duration,
+html[data-high-contrast="true"] .badge,
+html[data-high-contrast="true"] .badge-warm,
+html[data-high-contrast="true"] .dashboard-card .mood-chart-notice p {
+  color: #ffffff;
+  border: 1px solid #ffffff;
+}
+
+html[data-high-contrast="true"] .dashboard-card .mood-chart-notice p {
+  border: none;
+}
+
+html[data-high-contrast="true"] .mood-chart-tooltip,
+html[data-high-contrast="true"] .due-reminder {
+  background-color: #000000;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+}
+
+html[data-high-contrast="true"] a:not(.btn) {
+  color: #ffff00;
+}
+
+/* ==========================================================================
+   Mobile check-in: one factor per row for larger tap targets
+   ========================================================================== */
+
+@media (max-width: 600px) {
+  .checkin-options {
+    grid-template-columns: 1fr;
+  }
+
+  .checkin-field {
+    padding: var(--space-5) 0;
+  }
+
+  .checkin-option {
+    width: 100%;
+  }
+}
+
+/* High contrast: mark the current page in the nav without relying on fill color */
+html[data-high-contrast="true"] .main-navigation a.active {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+  outline: 2px solid #ffff00;
+}

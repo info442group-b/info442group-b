@@ -3,6 +3,10 @@ import { doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
 
 import { db } from "../firebase.js";
 import Reminders from "../components/Reminders.jsx";
+import {
+  applyAccessibilitySettings,
+  DEFAULT_ACCESSIBILITY,
+} from "../utils/accessibility.js";
 
 export default function Settings({ user }) {
   const [highContrast, setHighContrast] = useState(false);
@@ -25,13 +29,24 @@ export default function Settings({ user }) {
 
         const accessibilitySnapshot = await getDoc(accessibilityReference);
 
-        if (accessibilitySnapshot.exists()) {
-          const accessibilityData = accessibilitySnapshot.data();
+        const accessibilityData =
+          accessibilitySnapshot.exists()
+            ? accessibilitySnapshot.data()
+            : DEFAULT_ACCESSIBILITY;
 
-          setHighContrast(accessibilityData.highContrast ?? false);
-          setReducedMotion(accessibilityData.reducedMotion ?? false);
-          setTextSize(accessibilityData.textSize ?? "medium");
-        }
+        setHighContrast(
+          accessibilityData.highContrast ?? false
+        );
+
+        setReducedMotion(
+          accessibilityData.reducedMotion ?? false
+        );
+
+        setTextSize(
+          accessibilityData.textSize ?? "medium"
+        );
+
+        applyAccessibilitySettings(accessibilityData);
       } catch (err) {
         console.error(err);
         setMessage("We could not load your settings. Please refresh.");
@@ -67,6 +82,12 @@ export default function Settings({ user }) {
         },
         { merge: true }
       );
+
+      applyAccessibilitySettings({
+        highContrast,
+        reducedMotion,
+        textSize,
+      });
 
       setMessage("Settings saved successfully.");
     } catch (err) {
