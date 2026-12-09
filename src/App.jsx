@@ -12,6 +12,7 @@ import Insights from "./pages/Insights.jsx";
 import Settings from "./pages/Settings.jsx";
 import Support from "./pages/Support.jsx";
 import CheckReminders from "./components/CheckReminders.jsx";
+import AppHeader from "./components/AppHeader.jsx";
 
 function AppContent() {
   const [user, setUser] = useState(null);
@@ -25,7 +26,11 @@ function AppContent() {
   }, []);
 
   if (isLoading) {
-    return <p>Loading...</p>;
+    return (
+      <p className="app-loading" role="status">
+        Loading...
+      </p>
+    );
   }
 
   if (!user) {
@@ -34,15 +39,7 @@ function AppContent() {
 
   return (
     <>
-      <header>
-        <p>
-          Signed in as <strong>{user.displayName || user.email}</strong>
-        </p>
-
-        <button type="button" onClick={() => signOut(auth)}>
-          Sign out
-        </button>
-      </header>
+      <AppHeader user={user} onSignOut={() => signOut(auth)} />
 
       <CheckReminders user={user} />
 

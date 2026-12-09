@@ -1,19 +1,6 @@
-import { NavLink, Outlet } from "react-router-dom";
+import { Outlet } from "react-router-dom";
 
+// Navigation now lives in AppHeader; each page renders its own <main>.
 export default function Layout() {
-  return (
-    <>
-      <nav className="main-navigation" aria-label="Main navigation">
-        <NavLink to="/home">Home</NavLink>{" "}
-        <NavLink to="/check-in">Check-in</NavLink>{" "}
-        <NavLink to="/insights">Insights</NavLink>{" "}
-        <NavLink to="/settings">Settings</NavLink>{" "}
-        <NavLink to="/support">Support</NavLink>
-      </nav>
-
-    <main className="page-content">
-      <Outlet />
-    </main>
-    </>
-  );
+  return <Outlet />;
 }

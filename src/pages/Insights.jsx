@@ -86,7 +86,7 @@ if (checkIns.length === 0) {
         <button
           type="button"
           className="btn btn-primary"
-          onClick={() => navigate("/checkin")}
+          onClick={() => navigate("/check-in")}
         >
           Start a check-in
         </button>
@@ -97,16 +97,17 @@ if (checkIns.length === 0) {
 
   return (
     <main className="dashboard">
-      <h1>Insights</h1>
+      <header className="page-header">
+        <p className="eyebrow">Insights</p>
+        <h1>Your patterns</h1>
+        <p>See how your mood and the things that shape it change over time.</p>
+      </header>
 
-      <div className="activity-options" role="group" aria-label="Time range">
+      <div className="segmented" role="group" aria-label="Time range">
         {RANGES.map((range) => (
           <button
             type="button"
             key={range.id}
-            className={
-              rangeDays === range.id ? "activity-option selected" : "activity-option"
-            }
             aria-pressed={rangeDays === range.id}
             onClick={() => setRangeDays(range.id)}
           >
@@ -124,7 +125,7 @@ if (checkIns.length === 0) {
           </p>
         </section>
       ) : (
-        <div className="dashboard-grid">
+        <div className="dashboard-grid insights-grid">
           <section className="dashboard-card mood-chart-card">
             <p className="card-label">{selectedLabel}</p>
             <h2>Mood over time</h2>
@@ -159,7 +160,7 @@ if (checkIns.length === 0) {
                       day: "numeric",
                     })}
                   </strong>
-                  : {day.feelings.join(", ")}
+                  <span>{day.feelings.join(", ")}</span>
                 </li>
               ))}
             </ol>
@@ -172,8 +173,10 @@ if (checkIns.length === 0) {
               <ol className="insight-list">
                 {insights.influences.map((influence) => (
                   <li key={influence.label.toLowerCase()}>
-                    {influence.label}: {influence.count}{" "}
-                    {influence.count === 1 ? "time" : "times"}
+                    <strong>{influence.label}</strong>
+                    <span>
+                      {influence.count} {influence.count === 1 ? "time" : "times"}
+                    </span>
                   </li>
                 ))}
               </ol>

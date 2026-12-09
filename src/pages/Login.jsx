@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { signInWithPopup } from "firebase/auth";
 import { auth, googleProvider } from "../firebase.js";
+import { Brand } from "../components/AppHeader.jsx";
 
 export default function Login() {
   const [error, setError] = useState("");
@@ -27,19 +28,24 @@ export default function Login() {
   } 
 
   return (
-    <main>
-      <h1>Welcome to Kindly</h1>
-      <p>Sign in to continue to your private check-ins.</p>
+    <main className="form-page login-page">
+      <section className="form-card">
+        <Brand to={null} />
+        <h1>Welcome to Kindly</h1>
+        <p>A calm, private space to check in with yourself each day.</p>
 
-      <button type="button" className="btn btn-primary form-button" onClick={handleGoogleSignIn} disabled={isSigningIn}>
-        {isSigningIn ? "Signing in..." : "Continue with Google"}
-      </button>
+        <button type="button" className="btn btn-primary form-button" onClick={handleGoogleSignIn} disabled={isSigningIn}>
+          {isSigningIn ? "Signing in..." : "Continue with Google"}
+        </button>
 
-      {error && 
-        <p className="form-error" role="alert">
-          {error}
-        </p>
-      }
+        {error &&
+          <p className="form-error" role="alert">
+            {error}
+          </p>
+        }
+
+        <p className="login-footnote">Your check-ins stay private to your account.</p>
+      </section>
     </main>
   );
 }

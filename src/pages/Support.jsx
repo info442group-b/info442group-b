@@ -16,6 +16,12 @@ const resources = [{name: "988 Lifeline",
     link: "tel:2065431240",
     cta: "Call 206-543-1240"}];
 
+const FILTERS = [
+  { id: "all", label: "Everything" },
+  { id: "24/7", label: "Text Now" },
+  { id: "campus", label: "On Campus" },
+];
+
 export default function Support() {const [searchText, setSearchText] = useState("");
   const [currentFilter, setCurrentFilter] = useState("all");
 
@@ -27,32 +33,51 @@ export default function Support() {const [searchText, setSearchText] = useState(
 
     if (matchesType && matchesSearch) {filtered.push(item);}}
 
-  return (<div className="support-container">
-      <h1>Someone is with you, ask for support!</h1>
-      <p>You don't have to carry everything alone. Free and private support is right here.</p>
+  return (<main className="support-container">
+      <header className="page-header">
+        <p className="eyebrow">Support</p>
+        <h1>Someone is with you</h1>
+        <p>You don't have to carry everything alone. Free and private support is right here.</p>
+      </header>
 
-      <input
-        id="searchBox"
-        type="text"
-        value={searchText}
-        onChange={(e) => setSearchText(e.target.value)}
-        placeholder="What do you need right now? (e.g., text, 988, UW)..."/>
-
-      <div style={{ marginTop: "0.5rem" }}>
-        <button onClick={() => setCurrentFilter("all")}>Everything</button>
-        <button onClick={() => setCurrentFilter("24/7")}>Text Now</button>
-        <button onClick={() => setCurrentFilter("campus")}>On Campus</button>
+      <div className="support-search">
+        <label htmlFor="searchBox" className="visually-hidden">Search support resources</label>
+        <input
+          id="searchBox"
+          type="search"
+          value={searchText}
+          onChange={(e) => setSearchText(e.target.value)}
+          placeholder="What do you need right now? (e.g., text, 988, UW)"/>
       </div>
 
-      <div id="results">
+      <div className="chip-row" role="group" aria-label="Filter resources">
+        {FILTERS.map((filter) => (
+          <button
+            type="button"
+            key={filter.id}
+            className="chip"
+            aria-pressed={currentFilter === filter.id}
+            onClick={() => setCurrentFilter(filter.id)}>
+            {filter.label}
+          </button>))}
+      </div>
+
+      <div id="results" className="resource-list" aria-live="polite">
         {filtered.map((item) => (
-          <div className="card" key={item.name}>
-            <h3>{item.name}</h3>
-            <p>{item.info}</p>
-            <a href={item.link}>{item.cta} →</a>
-          </div>))}
+          <article className="resource-card" key={item.name}>
+            <div>
+              <h2>
+                {item.name}
+                <span className={item.type === "campus" ? "badge badge-warm" : "badge"}>
+                  {item.type === "campus" ? "UW students" : "Available 24/7"}
+                </span>
+              </h2>
+              <p>{item.info}</p>
+            </div>
+            <a className="btn btn-primary" href={item.link}>{item.cta}</a>
+          </article>))}
 
         {filtered.length === 0 && (
-          <p>Nothing came up for that, try another word or tap Everything.</p>)}
+          <p className="support-empty">Nothing came up for that, try another word or tap Everything.</p>)}
       </div>
-    </div>);}
+    </main>);}

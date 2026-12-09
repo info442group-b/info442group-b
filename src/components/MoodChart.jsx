@@ -6,7 +6,6 @@ import { MOOD_LEVELS, moodLabelForScore } from "./InsightsUtils.js";
 const HEIGHT = 240;
 const MARGIN = { top: 16, right: 20, bottom: 36, left: 88 };
 const DAY_MS = 24 * 60 * 60 * 1000;
-const LINE_COLOR = "#2563eb";
 // Fewer days than this isn't enough to call something a pattern.
 const MIN_DAYS_FOR_PATTERN = 3;
 
@@ -165,7 +164,7 @@ export default function MoodChart({ points, rangeStart, rangeEnd }) {
             at least {MIN_DAYS_FOR_PATTERN} different days to start seeing
             patterns in your mood.
           </p>
-          <Link to="/checkin" className="btn btn-secondary">
+          <Link to="/check-in" className="btn btn-secondary">
             Do a check-in
           </Link>
         </div>
@@ -236,7 +235,7 @@ export default function MoodChart({ points, rangeStart, rangeEnd }) {
           )}
 
           {points.length > 1 && (
-            <path d={path} fill="none" stroke={LINE_COLOR} strokeWidth="2" strokeLinejoin="round" />
+            <path d={path} className="mood-chart-line" />
           )}
 
           {points.map((point, index) => (
@@ -245,9 +244,7 @@ export default function MoodChart({ points, rangeStart, rangeEnd }) {
               cx={x(point.date)}
               cy={y(point.score)}
               r={index === activeIndex ? 7 : 5}
-              fill={LINE_COLOR}
-              stroke="#ffffff"
-              strokeWidth="2"
+              className="mood-chart-point"
             />
           ))}
 

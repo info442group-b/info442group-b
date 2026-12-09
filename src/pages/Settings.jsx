@@ -78,18 +78,25 @@ export default function Settings({ user }) {
   }
 
   if (isLoading) {
-    <main className="page-content">
-      return <p>Loading settings...</p>;
-    </main>
+    return (
+      <main className="page-content">
+        <p role="status">Loading settings...</p>
+      </main>
+    );
   }
 
   return (
     <main className="page-content">
-      <h1 className="settings-title">Settings</h1>
+      <header className="page-header">
+        <p className="eyebrow">Settings</p>
+        <h1 className="settings-title">Make Kindly work for you</h1>
+        <p>Choose when you get reminders and how the app looks.</p>
+      </header>
 
+      <div className="settings-layout">
       <Reminders user={user} />
 
-      <form onSubmit={handleSave} className="settings-form">
+      <form onSubmit={handleSave} className="settings-form dashboard-card">
         <section className="accessibility-settings">
           <h2>Accessibility</h2>
 
@@ -140,6 +147,7 @@ export default function Settings({ user }) {
           </p>
         )}
       </form>
+      </div>
     </main>
   );
 }
